@@ -1,5 +1,13 @@
 [Unit]
 Description=Notify on DDNS update failure
+# Retry budget: 15 attempts within an hour. The DDNS update usually fails
+# because the internet is down, and then so is ntfy.sh: without a retry the
+# alert fails with it, stays failed until reset by hand, and the next morning's
+# posture-check reports a degraded host (2026-12-02). An outage shorter than
+# ~15 minutes now delivers late and clears itself; a longer one still ends
+# failed, because an alert that was never delivered must stay visible.
+StartLimitIntervalSec=1h
+StartLimitBurst=15
 
 [Service]
 Type=oneshot
@@ -8,3 +16,5 @@ User=brad
 # so the alert told you to read a journal for a unit that no longer exists.
 ExecStart=/bin/bash /home/brad/homelab/notify.sh "DDNS Update Failed" \
   "DNS record for nextcloud.bradpenney.io may be stale on %H. Check: journalctl -u ddns-cloudflare.service -n 20"
+Restart=on-failure
+RestartSec=60
