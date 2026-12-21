@@ -189,7 +189,9 @@ rclone --config "$RCLONE_CONFIG" copyto \
 rclone --config "$RCLONE_CONFIG" copyto \
   "/home/brad/notes/credentials.json" \
   "nextcloud-crypt:claude/gcal-credentials.json"
-sync_guarded "/home/brad/.claude/projects/-home-brad-notes/memory" "nextcloud-crypt:claude/memory"
+# Claude Code's memory moved off this disk on 2026-12-19 (it is kept server-side
+# now), so the old local directory is gone. The last copy stays untouched at
+# nextcloud-crypt:claude/memory; the guard refused it nightly until this line went.
 
 # OpenWolf's accumulated cross-session state: the bug log (126 entries), the
 # cerebrum (conventions and corrections), anatomy, and the session memory.
