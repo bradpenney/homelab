@@ -207,6 +207,18 @@ rclone --config "$RCLONE_CONFIG" copyto \
   "${HOMELAB_DIR}/.env" \
   "nextcloud-crypt:homelab/dot-env"
 
+# Flux & Filament audio: the R2 token, limited to the flux-audio bucket, that uploads narrated
+# articles (written by Brad 2026-12-23, never in git). Guarded rather than a bare copyto: under
+# set -e a missing file would abort here and skip every backup below it.
+FLUX_AUDIO_ENV="/home/brad/.config/flux-audio/r2.env"
+if [[ -s "$FLUX_AUDIO_ENV" ]]; then
+    rclone --config "$RCLONE_CONFIG" copyto "$FLUX_AUDIO_ENV" "nextcloud-crypt:homelab/flux-audio-r2.env" \
+        || { log "ERROR: copy FAILED: $FLUX_AUDIO_ENV"; FAILURES=$((FAILURES + 1)); }
+else
+    log "ERROR: missing or empty, NOT backed up: $FLUX_AUDIO_ENV"
+    FAILURES=$((FAILURES + 1))
+fi
+
 # k0s cluster site configuration. Deliberately gitignored (it holds the LAN
 # addresses, admin username and storage layout, so the substrate repo can
 # be published without them) — which makes it the one file needed to rebuild
